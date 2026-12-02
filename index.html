@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marlboro Holmdel Hockey Stats</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="team-name">MARLBORO HOLMDEL</div>
+    <h1>HOCKEY STATS</h1>
+    <p>Game Tracker</p>
+  </header>
+
+  <main class="container">
+
+    <section class="panel">
+      <label for="gameDate">Select Game</label>
+      <select id="gameDate">
+        <option value="">Loading games...</option>
+      </select>
+    </section>
+
+    <section class="panel">
+      <h2>Select a Stat</h2>
+
+      <div class="stat-grid">
+        <button class="stat-button" data-stat="PLUS">+ Plus</button>
+        <button class="stat-button" data-stat="MINUS">− Minus</button>
+        <button class="stat-button" data-stat="HITS">Hits</button>
+        <button class="stat-button" data-stat="SOG">Shots on Goal</button>
+        <button class="stat-button" data-stat="MISSED">Missed Shots</button>
+        <button class="stat-button" data-stat="SAVES">Saves</button>
+        <button class="stat-button" data-stat="FACEOFFS">Face-offs</button>
+        <button class="stat-button" data-stat="FO_WINS">Face-off Wins</button>
+      </div>
+
+      <p id="selectedStat" class="help-text">
+        Select a stat, then tap a player's name.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Players</h2>
+      <div id="players" class="players">
+        Select a game to load the lineup.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Game Stats</h2>
+      <div id="gameTotals" class="totals">
+        Select a game to see stats.
+      </div>
+    </section>
+
+    <p id="message" class="message"></p>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
