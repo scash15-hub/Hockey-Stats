@@ -1,13 +1,12 @@
-// Your deployed Google Apps Script Web App URL
+
 const API =
-  "https://script.google.com/macros/s/AKfycbzP2igHVNAG3-sUMzBpOq9Llzw2ZTR_dL4iKHDyjW-6vsAoFD7EUXO7qXI8Peh0zkJD/exec";
+  "https://script.google.com/macros/s/AKfycbzofSS_NX5xRSIKU_2UljFnoMHq7715DjMd9svS6xrO4V0NjHoevMxJYsDt_aJAcDrs/exec";
 
 let selectedStat = "";
 let selectedGame = "";
 let players = [];
 let gameStats = {};
 
-// Make a JSONP request to Google Apps Script
 function apiRequest(action, params = {}) {
   return new Promise((resolve, reject) => {
     const callbackName =
@@ -24,7 +23,7 @@ function apiRequest(action, params = {}) {
 
     const timeout = setTimeout(() => {
       cleanup();
-      reject(new Error("The request timed out. Check your connection."));
+      reject(new Error("Request timed out. Check your connection."));
     }, 15000);
 
     function cleanup() {
@@ -84,15 +83,6 @@ function showMessage(message, error = false) {
   element.className = error ? "message error" : "message";
 }
 
-function formatDate(date) {
-  const parts = date.split("-");
-
-  if (parts.length !== 3) return date;
-
-  return Number(parts[1]) + "/" +
-    Number(parts[2]) + "/" + parts[0];
-}
-
 async function loadGames() {
   try {
     showMessage("Loading games...");
@@ -104,7 +94,7 @@ async function loadGames() {
 
     if (!dates || dates.length === 0) {
       dropdown.innerHTML = '<option value="">No games found</option>';
-      showMessage("No game dates were found in your lineup.", true);
+      showMessage("No game tabs were found.", true);
       return;
     }
 
@@ -113,7 +103,7 @@ async function loadGames() {
     dates.forEach(date => {
       const option = document.createElement("option");
       option.value = date;
-      option.textContent = formatDate(date);
+      option.textContent = date;
       dropdown.appendChild(option);
     });
 
@@ -128,15 +118,18 @@ async function loadPlayers() {
   if (!selectedGame) {
     players = [];
     gameStats = {};
+
     document.getElementById("players").textContent =
       "Select a game to load the lineup.";
+
     document.getElementById("gameTotals").textContent =
       "Select a game to see stats.";
+
     return;
   }
 
   try {
-    showMessage("Loading lineup...");
+    showMessage("Loading " + selectedGame + "...");
 
     const results = await Promise.all([
       apiRequest("getPlayers", { date: selectedGame }),
@@ -149,7 +142,7 @@ async function loadPlayers() {
     renderPlayers();
     renderTotals();
 
-    showMessage("Lineup loaded!");
+    showMessage(selectedGame + " loaded!");
 
   } catch (error) {
     showMessage(error.message, true);
@@ -161,7 +154,7 @@ function renderPlayers() {
   container.innerHTML = "";
 
   if (!players.length) {
-    container.textContent = "No players are marked Yes for this game.";
+    container.textContent = "No players found on this game sheet.";
     return;
   }
 
@@ -196,7 +189,9 @@ async function addStat(player) {
   }
 
   try {
-    showMessage("Saving " + selectedStat + " for " + player.name + "...");
+    showMessage(
+      "Saving " + selectedStat + " for " + player.name + "..."
+    );
 
     await apiRequest("saveStat", {
       date: selectedGame,
@@ -204,14 +199,16 @@ async function addStat(player) {
       stat: selectedStat
     });
 
-    // Reload the saved game stats after the entry is recorded.
     gameStats = await apiRequest("getStats", {
       date: selectedGame
     });
 
     renderTotals();
-    showMessage(selectedStat.replace("_", " ") +
-      " added for " + player.name + "!");
+
+    showMessage(
+      selectedStat.replace("_", " ") +
+      " added for " + player.name + "!"
+    );
 
   } catch (error) {
     showMessage(error.message, true);
@@ -241,7 +238,7 @@ function renderTotals() {
 
   Object.values(gameStats).forEach(player => {
     statNames.forEach(item => {
-      totals[item[0]] += player[item[0]] || 0;
+      totals[item[0]] += Number(player[item[0]]) || 0;
     });
   });
 
@@ -257,6 +254,7 @@ function renderTotals() {
 
     box.appendChild(label);
     box.appendChild(number);
+
     container.appendChild(box);
   });
 }
