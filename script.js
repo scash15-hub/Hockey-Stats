@@ -6,6 +6,8 @@ let selectedStat = "";
 let selectedGame = "";
 let players = [];
 let gameStats = {};
+let gameRequestId = 0;
+let isSaving = false;
 
 function apiRequest(action, params = {}) {
   return new Promise((resolve, reject) => {
@@ -118,6 +120,7 @@ async function loadPlayers() {
   if (!selectedGame) {
     players = [];
     gameStats = {};
+    gameRequestId++;
 
     document.getElementById("players").textContent =
       "Select a game to load the lineup.";
@@ -128,13 +131,20 @@ async function loadPlayers() {
     return;
   }
 
+  const requestId = ++gameRequestId;
+  const gameDate = selectedGame;
+
   try {
-    showMessage("Loading " + selectedGame + "...");
+    showMessage("Loading " + gameDate + "...");
 
     const results = await Promise.all([
-      apiRequest("getPlayers", { date: selectedGame }),
-      apiRequest("getStats", { date: selectedGame })
+      apiRequest("getPlayers", { date: gameDate }),
+      apiRequest("getStats", { date: gameDate })
     ]);
+
+    if (requestId !== gameRequestId || selectedGame !== gameDate) {
+      return;
+    }
 
     players = results[0];
     gameStats = results[1] || {};
@@ -142,9 +152,13 @@ async function loadPlayers() {
     renderPlayers();
     renderTotals();
 
-    showMessage(selectedGame + " loaded!");
+    showMessage(gameDate + " loaded!");
 
   } catch (error) {
+    if (requestId !== gameRequestId || selectedGame !== gameDate) {
+      return;
+    }
+
     showMessage(error.message, true);
   }
 }
@@ -188,30 +202,55 @@ async function addStat(player) {
     return;
   }
 
+  if (isSaving) {
+    return;
+  }
+
+  isSaving = true;
+  const gameDate = selectedGame;
+  const stat = selectedStat;
+  const playerButtons = document.querySelectorAll(".player-button");
+  playerButtons.forEach(button => {
+    button.disabled = true;
+  });
+
   try {
     showMessage(
-      "Saving " + selectedStat + " for " + player.name + "..."
+      "Saving " + stat + " for " + player.name + "..."
     );
 
     await apiRequest("saveStat", {
-      date: selectedGame,
+      date: gameDate,
       number: player.number,
-      stat: selectedStat
+      stat: stat
     });
 
-    gameStats = await apiRequest("getStats", {
-      date: selectedGame
+    const updatedStats = await apiRequest("getStats", {
+      date: gameDate
     });
 
-    renderTotals();
+    if (selectedGame === gameDate) {
+      gameStats = updatedStats || {};
+      renderTotals();
 
-    showMessage(
-      selectedStat.replace("_", " ") +
-      " added for " + player.name + "!"
-    );
+      showMessage(
+        stat.replace("_", " ") +
+        " added for " + player.name + "!"
+      );
+    } else {
+      showMessage(
+        stat.replace("_", " ") +
+        " saved for " + gameDate + "."
+      );
+    }
 
   } catch (error) {
     showMessage(error.message, true);
+  } finally {
+    isSaving = false;
+    document.querySelectorAll(".player-button").forEach(button => {
+      button.disabled = false;
+    });
   }
 }
 
