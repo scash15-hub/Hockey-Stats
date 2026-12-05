@@ -168,7 +168,7 @@ select {
 }
 
 .message.error {
-  color: #b42318;
+  color: #ef4e43;
 }
 
 @media (min-width: 600px) {
