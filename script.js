@@ -1,6 +1,6 @@
 
 const API =
-  "https://script.google.com/macros/s/AKfycbzofSS_NX5xRSIKU_2UljFnoMHq7715DjMd9svS6xrO4V0NjHoevMxJYsDt_aJAcDrs/exec";
+  "https://script.google.com/macros/s/AKfycbzMXilqEWgZ-E_AVJjGzTFDPxgX0ywVGhEVTOZPdWQ7rpttOHduaDwwxY6zZpLA8f4j/exec";
 
 let selectedStat = "";
 let selectedGame = "";
